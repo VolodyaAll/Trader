@@ -1,0 +1,26 @@
+http:
+  addr: ":8080"
+
+dzengi:
+  rest_base_url: "https://demo-api-adapter.dzengi.com"
+  poll_interval_ms: 500
+  recv_window_ms: 60000
+  api_key: ""
+  api_secret: ""
+
+arb:
+  # Порог в базисных пунктах (bps). 10 bps = 0.10%
+  min_profit_bps: 10
+  # Допущение по проскальзыванию для paper: в bps
+  slippage_bps: 5
+  # Комиссия (taker) в bps
+  taker_fee_bps: 10
+  # Стартовый номинал (в AssetStart) для симуляции цикла
+  start_amount: 100
+  # Использовать Leverage пары (true = все, false = только не-leverage)
+  # Если не указано, по умолчанию true
+  use_leverage_pairs: true
+
+storage:
+  postgres_dsn: "postgres://trader:trader@localhost:5432/trader?sslmode=disable"
+

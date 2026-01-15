@@ -1,0 +1,230 @@
+run:
+  timeout: 5m
+  go: "1.22"
+  modules-download-mode: readonly
+
+linters-settings:
+  govet:
+    enable-all: true
+    disable:
+      - fieldalignment # too strict for now
+  gocyclo:
+    min-complexity: 15
+  gocognit:
+    min-complexity: 15
+  dupl:
+    threshold: 100
+  goconst:
+    min-len: 2
+    min-occurrences: 2
+  misspell:
+    locale: US
+  lll:
+    line-length: 120
+  goimports:
+    local-prefixes: trader
+  gocritic:
+    enabled-tags:
+      - diagnostic
+      - experimental
+      - opinionated
+      - performance
+      - style
+    disabled-checks:
+      - dupImport # https://github.com/go-critic/go-critic/issues/845
+      - ifElseChain
+      - octalLiteral
+      - whyNoLint
+      - wrapperFunc
+  funlen:
+    lines: 100
+    statements: 50
+  whitespace:
+    multi-if: false
+    multi-func: false
+  depguard:
+    rules:
+      Main:
+        allow:
+          - $gostd
+          - "trader"
+          - "gopkg.in/yaml.v3"  # yaml parser for config
+          - "github.com/jackc/pgx/v5/pgxpool"  # pgxpool for database
+  mnd:
+    # List of numbers to exclude from analysis.
+    ignored-numbers:
+      - '0666'
+      - '0755'
+      - '42'
+    # List of file patterns to exclude from analysis.
+    ignored-files:
+      - 'magic_.*.go'
+    # List of function patterns to exclude from analysis.
+    ignored-functions:
+      - 'math.*'
+      - 'http.StatusText'
+  godot:
+    # Comments to be checked: `declarations`, `toplevel`, or `all`.
+    scope: declarations
+    # List of regexps for excluding particular comment lines from check.
+    exclude:
+      # Exclude TODO and FIXME comments
+      - '^TODO:'
+      - '^FIXME:'
+  revive:
+    # More reasonable settings for a learning project
+    enable-all-rules: false
+    rules:
+      - name: exported
+        disabled: false
+      - name: package-comments
+        disabled: false
+      - name: var-naming
+        disabled: false
+      - name: indent-error-flow
+        disabled: false
+      - name: blank-imports
+        disabled: false
+      - name: context-as-argument
+        disabled: false
+      - name: dot-imports
+        disabled: false
+      - name: error-return
+        disabled: false
+      - name: error-strings
+        disabled: false
+      - name: error-naming
+        disabled: false
+      - name: if-return
+        disabled: false
+      - name: increment-decrement
+        disabled: false
+      - name: var-declaration
+        disabled: false
+      - name: range
+        disabled: false
+      - name: receiver-naming
+        disabled: false
+      - name: time-naming
+        disabled: false
+      - name: unexported-return
+        disabled: false
+      - name: errorf
+        disabled: false
+      - name: empty-block
+        disabled: false
+      - name: superfluous-else
+        disabled: false
+      - name: unused-parameter
+        disabled: false
+      - name: unreachable-code
+        disabled: false
+      - name: redefines-builtin-id
+        disabled: false
+      # Disable overly strict rules for learning project
+      - name: line-length-limit
+        disabled: true  # We use lll linter instead
+      - name: add-constant
+        disabled: true  # Too strict for MVP
+      - name: nested-structs
+        disabled: true  # Common in config structs
+      - name: use-errors-new
+        disabled: true  # fmt.Errorf is fine for simple cases
+      - name: cognitive-complexity
+        disabled: true  # We use gocognit instead
+
+linters:
+  enable:
+    - bodyclose
+    - depguard
+    - dogsled
+    - dupl
+    - durationcheck
+    - errcheck
+    - errorlint
+    - exhaustive
+    - forbidigo
+    - forcetypeassert
+    - gochecknoinits
+    - goconst
+    - gocognit
+    - gocritic
+    - gocyclo
+    - godot
+    - gofmt
+    - goheader
+    - goimports
+    - mnd
+    - gomoddirectives
+    - gomodguard
+    - goprintffuncname
+    - gosec
+    - gosimple
+    - govet
+    - ineffassign
+    - interfacebloat
+    - ireturn
+    - lll
+    - maintidx
+    - makezero
+    - mirror
+    - misspell
+    - nakedret
+    - nlreturn
+    - noctx
+    - nolintlint
+    - prealloc
+    - predeclared
+    - promlinter
+    - reassign
+    - revive
+    - rowserrcheck
+    - staticcheck
+    - stylecheck
+    - testableexamples
+    - testpackage
+    - thelper
+    - tparallel
+    - typecheck
+    - unconvert
+    - unparam
+    - unused
+    - usestdlibvars
+    - wastedassign
+    - whitespace
+  disable:
+    - funlen # temporarily disabled
+    - wrapcheck # too noisy for MVP, error wrapping not critical
+
+issues:
+  exclude-rules:
+    - path: _test\.go
+      linters:
+        - mnd
+        - funlen
+        - gocyclo
+        - gocognit
+        - maintidx
+        - prealloc
+        - testpackage
+        - thelper
+        - tparallel
+    - path: cmd/
+      linters:
+        - mnd
+        - funlen
+        - gocyclo
+        - gocognit
+        - maintidx
+        - prealloc
+    - path: internal/web/templates_fs.go
+      linters:
+        - deadcode
+        - unused
+        - mnd
+        - gocognit
+        - maintidx
+    - path: internal/exchange/dzengi/dzengi.go
+      linters:
+        - maintidx # complex API client logic
+  exclude-use-default: false

@@ -1,0 +1,75 @@
+{{define "settings.html"}}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Trader — Settings</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#0b0f17;color:#e6edf3}
+    header{display:flex;gap:12px;align-items:center;padding:14px 18px;background:#111827;border-bottom:1px solid #243045}
+    header a{color:#9ecbff;text-decoration:none}
+    main{padding:18px;max-width:980px}
+    .card{background:#0f172a;border:1px solid #243045;border-radius:12px;padding:14px}
+    h2{margin:0 0 10px 0;font-size:14px;color:#9aa7b4;text-transform:uppercase;letter-spacing:.08em}
+    label{display:block;margin:10px 0 6px;color:#9aa7b4;font-size:13px}
+    input,textarea{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #243045;background:#0b1220;color:#e6edf3}
+    textarea{min-height:140px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    button{margin-top:12px;padding:10px 14px;border-radius:10px;border:1px solid #243045;background:#111827;color:#e6edf3;cursor:pointer}
+    .hint{color:#9aa7b4;font-size:12px;margin-top:6px}
+  </style>
+</head>
+<body>
+<header>
+  <strong>Trader</strong>
+  <a href="/">Dashboard</a>
+  <a href="/history">History</a>
+  <a href="/settings">Settings</a>
+</header>
+<main>
+  <section class="card">
+    <h2>Runtime settings</h2>
+    <form method="post" action="/settings">
+      <label>
+        <input type="checkbox" name="use_leverage_pairs" {{if .UseLeveragePairs}}checked{{end}} />
+        Использовать Leverage пары
+      </label>
+      <div class="row">
+        <div>
+          <label>min_profit_bps</label>
+          <input name="min_profit_bps" value="{{.MinProfitBps}}" />
+          <div class="hint">10 bps = 0.10%</div>
+        </div>
+        <div>
+          <label>start_amount</label>
+          <input name="start_amount" value="{{.StartAmount}}" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>slippage_bps</label>
+          <input name="slippage_bps" value="{{.SlippageBps}}" />
+        </div>
+        <div>
+          <label>taker_fee_bps</label>
+          <input name="taker_fee_bps" value="{{.TakerFeeBps}}" />
+        </div>
+      </div>
+
+      <label>symbols (каждый с новой строки)</label>
+      <textarea name="symbols">{{.Symbols}}</textarea>
+      <div class="hint">Оставьте пустым для автогенерации</div>
+
+      <label>triangles (формат: A,B,C; каждый с новой строки)</label>
+      <textarea name="triangles">{{.Triangles}}</textarea>
+      <div class="hint">Пример: BTC,ETH,USD. Оставьте пустым для автогенерации</div>
+
+      <button type="submit">Save</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>
+{{end}}
+

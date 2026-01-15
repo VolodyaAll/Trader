@@ -1,0 +1,83 @@
+{{define "history.html"}}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Trader — History</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#0b0f17;color:#e6edf3}
+    header{display:flex;gap:12px;align-items:center;padding:14px 18px;background:#111827;border-bottom:1px solid #243045}
+    header a{color:#9ecbff;text-decoration:none}
+    main{padding:18px;display:grid;grid-template-columns:1fr;gap:18px}
+    .card{background:#0f172a;border:1px solid #243045;border-radius:12px;padding:14px}
+    h2{margin:0 0 10px 0;font-size:14px;color:#9aa7b4;text-transform:uppercase;letter-spacing:.08em}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    td,th{padding:8px 6px;border-bottom:1px solid #1f2a3e;vertical-align:top}
+    th{color:#9aa7b4;font-weight:600;text-align:left}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+  </style>
+</head>
+<body>
+<header>
+  <strong>Trader</strong>
+  <a href="/">Dashboard</a>
+  <a href="/history">History</a>
+  <a href="/settings">Settings</a>
+</header>
+<main>
+  <section class="card">
+    <h2>Opportunities (DB)</h2>
+    <table>
+      <thead><tr><th>Time</th><th>Triangle</th><th>Profit (bps)</th><th>Start → End</th></tr></thead>
+      <tbody>
+      {{range .OppRows}}
+        <tr>
+          <td class="mono">{{.Timestamp.Format "2006-01-02 15:04:05"}}</td>
+          <td class="mono">{{.TriA}}→{{.TriB}}→{{.TriC}}→{{.TriA}}</td>
+          <td class="mono">{{printf "%.2f" .ProfitBps}}</td>
+          <td class="mono">{{printf "%.6f" .StartAmt}} → {{printf "%.6f" .EndAmt}}</td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Simulations (DB)</h2>
+    <table>
+      <thead><tr><th>Time</th><th>Triangle</th><th>Profit (bps)</th><th>Start → End</th></tr></thead>
+      <tbody>
+      {{range .SimRows}}
+        <tr>
+          <td class="mono">{{.Timestamp.Format "2006-01-02 15:04:05"}}</td>
+          <td class="mono">{{.TriA}}→{{.TriB}}→{{.TriC}}→{{.TriA}}</td>
+          <td class="mono">{{printf "%.2f" .ProfitBps}}</td>
+          <td class="mono">{{printf "%.6f" .StartAmt}} → {{printf "%.6f" .EndAmt}}</td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Tickers (DB)</h2>
+    <table>
+      <thead><tr><th>Time</th><th>Symbol</th><th>Bid</th><th>Ask</th></tr></thead>
+      <tbody>
+      {{range .TickerRows}}
+        <tr>
+          <td class="mono">{{.Timestamp.Format "2006-01-02 15:04:05"}}</td>
+          <td class="mono">{{.Symbol}}</td>
+          <td class="mono">{{printf "%.6f" .BidPrice}}</td>
+          <td class="mono">{{printf "%.6f" .AskPrice}}</td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>
+{{end}}
+

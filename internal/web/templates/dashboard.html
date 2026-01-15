@@ -1,0 +1,127 @@
+{{define "dashboard.html"}}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Trader — Dashboard</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#0b0f17;color:#e6edf3}
+    header{display:flex;gap:12px;align-items:center;padding:14px 18px;background:#111827;border-bottom:1px solid #243045}
+    header a{color:#9ecbff;text-decoration:none}
+    main{padding:18px;display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
+    .card{background:#0f172a;border:1px solid #243045;border-radius:12px;padding:14px}
+    h2{margin:0 0 10px 0;font-size:14px;color:#9aa7b4;text-transform:uppercase;letter-spacing:.08em}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    td,th{padding:8px 6px;border-bottom:1px solid #1f2a3e;vertical-align:top}
+    th{color:#9aa7b4;font-weight:600;text-align:left}
+    .pill{display:inline-block;padding:2px 8px;border-radius:999px;background:#111827;border:1px solid #243045;color:#9aa7b4;font-size:12px}
+    .pos{color:#7ee787}
+    .neg{color:#ff7b72}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+    .muted{color:#9aa7b4}
+  </style>
+</head>
+<body>
+<header>
+  <strong>Trader</strong>
+  <span class="pill">realtime SSE</span>
+  <a href="/">Dashboard</a>
+  <a href="/history">History</a>
+  <a href="/settings">Settings</a>
+  <span class="muted" id="status">connecting…</span>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Opportunities</h2>
+    <table id="opps">
+      <thead><tr><th>Time</th><th>Triangle</th><th>Profit (bps)</th><th>Start → End</th></tr></thead>
+      <tbody>
+      {{range .Opps}}
+        <tr>
+          <td class="mono">{{.Timestamp.Format "15:04:05.000"}}</td>
+          <td class="mono">{{.Triangle.A}}→{{.Triangle.B}}→{{.Triangle.C}}→{{.Triangle.A}}</td>
+          <td class="{{if ge .ProfitBps 0.0}}pos{{else}}neg{{end}} mono">{{printf "%.2f" .ProfitBps}}</td>
+          <td class="mono">{{printf "%.6f" .StartAmt}} → {{printf "%.6f" .EndAmt}}</td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Tickers (top-of-book)</h2>
+    <table id="ticks">
+      <thead><tr><th>Time</th><th>Symbol</th><th>Bid</th><th>Ask</th></tr></thead>
+      <tbody>
+      {{range .Tickers}}
+        <tr>
+          <td class="mono">{{.Timestamp.Format "15:04:05.000"}}</td>
+          <td class="mono">{{.Symbol}}</td>
+          <td class="mono">{{printf "%.6f" .BidPrice}}</td>
+          <td class="mono">{{printf "%.6f" .AskPrice}}</td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<script>
+  const statusEl = document.getElementById('status');
+  const oppBody = document.querySelector('#opps tbody');
+  const tickBody = document.querySelector('#ticks tbody');
+
+  function prependRow(tbody, tr, maxRows) {
+    tbody.prepend(tr);
+    while (tbody.children.length > maxRows) tbody.removeChild(tbody.lastChild);
+  }
+
+  function fmtTime(ts) {
+    try {
+      const d = new Date(ts);
+      return d.toLocaleTimeString('ru-RU', {hour12:false}) + '.' + String(d.getMilliseconds()).padStart(3,'0');
+    } catch {
+      return ts;
+    }
+  }
+
+  const es = new EventSource('/events');
+  es.onopen = () => statusEl.textContent = 'connected';
+  es.onerror = () => statusEl.textContent = 'disconnected';
+
+  // server sends {type,ts,data:<raw json>}
+  function onEvent(e, kind) {
+    const ev = JSON.parse(e.data);
+    const payload = JSON.parse(ev.data);
+    if (kind === 'ticker') {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="mono">${fmtTime(payload.Timestamp)}</td>
+        <td class="mono">${payload.Symbol}</td>
+        <td class="mono">${Number(payload.BidPrice).toFixed(6)}</td>
+        <td class="mono">${Number(payload.AskPrice).toFixed(6)}</td>
+      `;
+      prependRow(tickBody, tr, 50);
+    }
+    if (kind === 'opportunity') {
+      const tr = document.createElement('tr');
+      const cls = (payload.ProfitBps >= 0) ? 'pos' : 'neg';
+      tr.innerHTML = `
+        <td class="mono">${fmtTime(payload.Timestamp)}</td>
+        <td class="mono">${payload.Triangle.A}→${payload.Triangle.B}→${payload.Triangle.C}→${payload.Triangle.A}</td>
+        <td class="${cls} mono">${Number(payload.ProfitBps).toFixed(2)}</td>
+        <td class="mono">${Number(payload.StartAmt).toFixed(6)} → ${Number(payload.EndAmt).toFixed(6)}</td>
+      `;
+      prependRow(oppBody, tr, 50);
+    }
+  }
+
+  es.addEventListener('ticker', (e) => onEvent(e, 'ticker'));
+  es.addEventListener('opportunity', (e) => onEvent(e, 'opportunity'));
+</script>
+</body>
+</html>
+{{end}}
+
